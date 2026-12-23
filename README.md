@@ -1,19 +1,40 @@
 <!-- mcp-name: io.github.nathandatatest/taskpred -->
 # Taskpred MCP & CLI (`taskpred-mcp`)
 
-Zero-dependency stdio MCP server and terminal CLI for navigating a [Taskpred](https://taskpred.com) workspace with scoped Bearer tokens (`tp_live_*`).
+Zero-dependency MIT stdio MCP server and terminal CLI for navigating a [Taskpred](https://taskpred.com) workspace with scoped Bearer tokens (`tp_live_*`).
 
-## Installation
+Distributed directly via open-source GitHub infrastructure — **GitHub Releases**, a **GitHub Pages PEP 503 Simple Package Index**, **GitHub Container Registry (GHCR)**, and the hosted **Streamable HTTP MCP endpoint** (`https://app.taskpred.com/mcp`).
 
+## Installation (No PyPI Required)
+
+### 1. PEP 503 Simple Package Index (GitHub Pages)
 ```sh
-pip install taskpred-mcp
+pip install --extra-index-url https://nathandatatest.github.io/taskpred-mcp/simple/ taskpred-mcp
 # or run directly with uvx:
-uvx taskpred-mcp
+uvx --index https://nathandatatest.github.io/taskpred-mcp/simple/ taskpred-mcp
+```
+
+### 2. Direct GitHub Release Wheel
+```sh
+pip install https://github.com/nathandatatest/taskpred-mcp/releases/download/v0.2.0/taskpred_mcp-0.2.0-py3-none-any.whl
+```
+
+### 3. Direct Git URL
+```sh
+pip install "git+https://github.com/nathandatatest/taskpred-mcp.git@v0.2.0"
+```
+
+### 4. Docker / GHCR OCI Image
+```sh
+docker run -i --rm \
+  -e TASKPRED_URL="https://app.taskpred.com" \
+  -e TASKPRED_TOKEN="tp_live_..." \
+  ghcr.io/nathandatatest/taskpred-mcp:0.2.0
 ```
 
 ## Quickstart (Stdio MCP)
 
-Mint a 7-day project-pinned token from your workspace browser session (**Workspace preferences → API tokens** or, for site administrators, **Settings → Accounts → API tokens**). Replace `https://your-workspace.example` with the workspace URL from your invitation and `tp_live_...` with your token before configuring your MCP client.
+Mint a 7-day project-pinned token from your workspace browser session (**Workspace preferences → API tokens** or **Settings → Accounts → API tokens**).
 
 ```json
 {
@@ -21,7 +42,7 @@ Mint a 7-day project-pinned token from your workspace browser session (**Workspa
     "taskpred": {
       "command": "taskpred-mcp",
       "env": {
-        "TASKPRED_URL": "https://your-workspace.example",
+        "TASKPRED_URL": "https://app.taskpred.com",
         "TASKPRED_TOKEN": "tp_live_..."
       }
     }
@@ -29,10 +50,17 @@ Mint a 7-day project-pinned token from your workspace browser session (**Workspa
 }
 ```
 
+## Remote Streamable HTTP MCP
+
+Connect directly without local installation via `POST https://app.taskpred.com/mcp` with header:
+```
+Authorization: Bearer tp_live_...
+```
+
 ## CLI Usage
 
 ```sh
-export TASKPRED_URL="https://your-workspace.example"
+export TASKPRED_URL="https://app.taskpred.com"
 export TASKPRED_TOKEN="tp_live_..."
 taskpred-cli check
 taskpred-cli projects list
@@ -42,14 +70,4 @@ taskpred-cli forecasts list 1
 taskpred-cli forecasts quote 1 1 --side yes --shares 10
 ```
 
-Use the project and forecast IDs shown in your results in place of the example IDs. Check the quoted cost and probability. If you want to buy the quoted shares using virtual credits, enter the quote's `version` and use a new key for this purchase.
-
-```sh
-printf 'Quote version: '
-read -r quote_version
-taskpred-cli forecasts confirm 1 1 --side yes --shares 10 --version "$quote_version" --idempotency-key YOUR_UNIQUE_TRADE_KEY
-```
-
-Replace `YOUR_UNIQUE_TRADE_KEY` before your first attempt. Reuse the same key if you retry that purchase after an interrupted response. If Taskpred reports that the price changed, request a new quote and review it before confirming.
-
-See the [Agent API guide](https://taskpred.com/agents) for full documentation.
+See the [Agent API guide](https://taskpred.com/agents) and [free PR audit](https://taskpred.com/audit) for full documentation.
