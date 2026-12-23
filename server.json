@@ -1,0 +1,34 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.nathandatatest/taskpred",
+  "description": "Zero-dependency stdio MCP server for Taskpred issue tracking, JQL search, and LMSR team forecasts.",
+  "repository": {
+    "url": "https://github.com/nathandatatest/taskpred-mcp",
+    "source": "github"
+  },
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "taskpred-mcp",
+      "version": "0.2.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "TASKPRED_URL",
+          "description": "Base URL of your Taskpred workspace (for example https://app.taskpred.com)",
+          "isRequired": true,
+          "isSecret": false
+        },
+        {
+          "name": "TASKPRED_TOKEN",
+          "description": "Scoped Bearer API token (tp_live_...)",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
